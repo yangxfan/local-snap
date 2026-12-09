@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>LocalSnap 编辑器</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #181825;
+            color: #cdd6f4;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .toolbar {
+            background: #1e1e2e;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #313244;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-right: 10px;
+            border-right: 1px solid #313244;
+        }
+        .group:last-child { border-right: none; }
+        button {
+            background: #313244;
+            color: #cdd6f4;
+            border: 1px solid transparent;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        button:hover { background: #45475a; }
+        button.active {
+            background: #89b4fa;
+            color: #11111b;
+            font-weight: 600;
+        }
+        button.primary {
+            background: #a6e3a1;
+            color: #11111b;
+            font-weight: 600;
+        }
+        button.primary:hover { background: #94e2d5; }
+        input[type="color"] {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: none;
+            cursor: pointer;
+        }
+        select {
+            background: #313244;
+            color: #cdd6f4;
+            border: none;
+            padding: 6px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .workspace {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 24px;
+        }
+        .canvas-wrapper {
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background: #fff;
+            line-height: 0;
+        }
+        canvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            cursor: crosshair;
+        }
+        #overlay-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        #crop-actions {
+            display: none;
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e1e2e;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 1px solid #89b4fa;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+            gap: 10px;
+            z-index: 200;
+        }
+        #toast {
+            position: fixed;
+            top: 64px;
+            right: 20px;
+            background: #a6e3a1;
+            color: #11111b;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            z-index: 300;
+        }
+    </style>
+</head>
+<body>
+<div class="toolbar">
+    <div class="group">
+        <button id="tool-crop" class="active" title="拖拽选择裁切区域">✂️ 自由裁切</button>
+        <button id="tool-pen" title="自由画笔标注">✏️ 画笔</button>
+        <button id="tool-rect" title="矩形框标注">⬜ 矩形框</button>
+        <button id="tool-mosaic" title="涂抹或框选马赛克打码">🏁 马赛克</button>
+    </div>
+
+    <div class="group">
+        <label style="font-size:12px;">颜色</label>
+        <input type="color" id="color-picker" value="#f38ba8">
+        <select id="size-picker" title="粗细/马赛克颗粒度">
+            <option value="4">细 (4px)</option>
+            <option value="8" selected>中 (8px)</option>
+            <option value="16">粗 (16px)</option>
+        </select>
+    </div>
+
+    <div class="group">
+        <button id="btn-undo">↩️ 撤销</button>
+    </div>
+
+    <div class="group">
+        <button id="btn-copy" class="primary">📋 复制到剪贴板</button>
+        <button id="btn-png">💾 保存 PNG</button>
+        <button id="btn-pdf">📄 导出 PDF</button>
+    </div>
+</div>
+
+<div class="workspace">
+    <div class="canvas-wrapper">
+        <canvas id="main-canvas"></canvas>
+        <canvas id="overlay-canvas"></canvas>
+    </div>
+</div>
+
+<div id="crop-actions">
+    <button id="btn-apply-crop" class="primary">✅ 确认裁切</button>
+    <button id="btn-cancel-crop">❌ 取消选区</button>
+</div>
+
+<div id="toast">已复制到剪贴板！</div>
+
+<script src="editor.js"></script>
+</body>
+</html>

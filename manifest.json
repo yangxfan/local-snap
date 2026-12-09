@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "LocalSnap - 本地全能长截图与裁切标注",
+  "version": "1.0.0",
+  "description": "100%本地运行：整页长截图（自动隐藏悬浮栏）、可视区域截图、自由裁切、画笔/矩形标注、马赛克打码、复制与导出PNG/PDF。",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LocalSnap 截图"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
