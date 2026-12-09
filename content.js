@@ -48,14 +48,16 @@
       // 临时隐藏滚动条避免出现在截图边缘
       document.documentElement.style.overflow = 'hidden';
 
+      // 获取真实的视口尺寸（不包括滚动条）
+      const viewportWidth = document.documentElement.clientWidth;
+      const viewportHeight = document.documentElement.clientHeight;
+
       const totalHeight = Math.max(
           document.body.scrollHeight,
           document.documentElement.scrollHeight,
           document.body.offsetHeight,
           document.documentElement.offsetHeight
       );
-      const viewportHeight = window.innerHeight;
-      const viewportWidth = window.innerWidth;
 
       sendResponse({
         totalHeight,

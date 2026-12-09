@@ -7,20 +7,20 @@
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            background: #181825;
-            color: #cdd6f4;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0f111a;
+            color: #e4e6eb;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
             display: flex;
             flex-direction: column;
             height: 100vh;
         }
         .toolbar {
-            background: #1e1e2e;
-            padding: 10px 16px;
+            background: #1a1d2e;
+            padding: 12px 20px;
             display: flex;
             align-items: center;
-            gap: 8px;
-            border-bottom: 1px solid #313244;
+            gap: 12px;
+            border-bottom: 1px solid #2a2d3e;
             flex-wrap: wrap;
             position: sticky;
             top: 0;
@@ -29,49 +29,101 @@
         .group {
             display: flex;
             align-items: center;
-            gap: 6px;
-            padding-right: 10px;
-            border-right: 1px solid #313244;
+            gap: 8px;
+            padding: 0 12px;
+            border-right: 1px solid #2a2d3e;
         }
         .group:last-child { border-right: none; }
-        button {
-            background: #313244;
-            color: #cdd6f4;
+        .tool-btn {
+            background: transparent;
+            color: #9ca3af;
             border: 1px solid transparent;
-            padding: 6px 12px;
-            border-radius: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 13px;
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 6px;
+            transition: all 0.2s ease;
+            font-weight: 500;
         }
-        button:hover { background: #45475a; }
-        button.active {
-            background: #89b4fa;
-            color: #11111b;
-            font-weight: 600;
+        .tool-btn:hover {
+            background: #252938;
+            color: #e4e6eb;
+        }
+        .tool-btn.active {
+            background: #3b82f6;
+            color: #ffffff;
+            border-color: #3b82f6;
+        }
+        .tool-btn .icon {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         button.primary {
-            background: #a6e3a1;
-            color: #11111b;
+            background: #10b981;
+            color: #ffffff;
             font-weight: 600;
-        }
-        button.primary:hover { background: #94e2d5; }
-        input[type="color"] {
-            width: 28px;
-            height: 28px;
             border: none;
+        }
+        button.primary:hover {
+            background: #059669;
+        }
+        button.secondary {
+            background: #6366f1;
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+        }
+        button.secondary:hover {
+            background: #4f46e5;
+        }
+        .color-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .color-group label {
+            font-size: 12px;
+            color: #9ca3af;
+            font-weight: 500;
+        }
+        input[type="color"] {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #2a2d3e;
             background: none;
             cursor: pointer;
+            border-radius: 6px;
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 4px;
         }
         select {
-            background: #313244;
-            color: #cdd6f4;
-            border: none;
-            padding: 6px 8px;
+            background: #252938;
+            color: #e4e6eb;
+            border: 1px solid #2a2d3e;
+            padding: 8px 12px;
             border-radius: 6px;
             font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        select:hover {
+            border-color: #3b82f6;
+        }
+        select:focus {
+            outline: none;
+            border-color: #3b82f6;
         }
         .workspace {
             flex: 1;
@@ -80,18 +132,22 @@
             justify-content: center;
             align-items: flex-start;
             padding: 24px;
+            background: #0f111a;
         }
         .canvas-wrapper {
             position: relative;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
             background: #fff;
             line-height: 0;
+            margin: auto;
+            border-radius: 4px;
+            overflow: visible;
+            /* 移除 max-width 限制，让 canvas 以原始尺寸显示 */
         }
         canvas {
-            max-width: 100%;
-            height: auto;
             display: block;
             cursor: crosshair;
+            /* 不设置 max-width，以原始尺寸显示 */
         }
         #overlay-canvas {
             position: absolute;
@@ -99,48 +155,171 @@
             left: 0;
             pointer-events: none;
         }
+        .crop-handle {
+            position: absolute;
+            background: #3b82f6;
+            cursor: pointer;
+            z-index: 10;
+            transition: background 0.15s ease;
+        }
+        .crop-handle:hover {
+            background: #2563eb;
+        }
+        .crop-handle.top, .crop-handle.bottom {
+            height: 4px;
+            left: 0;
+            right: 0;
+            cursor: ns-resize;
+        }
+        .crop-handle.left, .crop-handle.right {
+            width: 4px;
+            top: 0;
+            bottom: 0;
+            cursor: ew-resize;
+        }
+        .crop-handle.top { top: -2px; }
+        .crop-handle.bottom { bottom: -2px; }
+        .crop-handle.left { left: -2px; }
+        .crop-handle.right { right: -2px; }
+        .crop-handle.corner {
+            width: 10px;
+            height: 10px;
+            background: #ffffff;
+            border: 2px solid #3b82f6;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .crop-handle.corner:hover {
+            background: #3b82f6;
+            transform: scale(1.1);
+        }
+        .crop-handle.top-left { top: -5px; left: -5px; cursor: nwse-resize; }
+        .crop-handle.top-right { top: -5px; right: -5px; cursor: nesw-resize; }
+        .crop-handle.bottom-left { bottom: -5px; left: -5px; cursor: nesw-resize; }
+        .crop-handle.bottom-right { bottom: -5px; right: -5px; cursor: nwse-resize; }
         #crop-actions {
             display: none;
             position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1e1e2e;
-            padding: 10px 16px;
-            border-radius: 8px;
-            border: 1px solid #89b4fa;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-            gap: 10px;
+            top: 80px;
+            right: 24px;
+            background: #1a1d2e;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #2a2d3e;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
             z-index: 200;
+            min-width: 240px;
+            max-width: 280px;
+        }
+        #crop-actions h4 {
+            margin: 0 0 14px 0;
+            font-size: 14px;
+            color: #e4e6eb;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .crop-input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .crop-input-row label {
+            font-size: 12px;
+            width: 22px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+        .crop-input-row input {
+            flex: 1;
+            background: #252938;
+            border: 1px solid #2a2d3e;
+            color: #e4e6eb;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            width: 70px;
+            font-weight: 500;
+        }
+        .crop-input-row input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        .crop-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .crop-buttons button {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 13px;
         }
         #toast {
             position: fixed;
-            top: 64px;
-            right: 20px;
-            background: #a6e3a1;
-            color: #11111b;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-size: 13px;
+            top: 80px;
+            right: 24px;
+            background: #10b981;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
             font-weight: 600;
             opacity: 0;
             transition: opacity 0.2s;
             pointer-events: none;
             z-index: 300;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
         }
     </style>
 </head>
 <body>
 <div class="toolbar">
     <div class="group">
-        <button id="tool-crop" class="active" title="拖拽选择裁切区域">✂️ 自由裁切</button>
-        <button id="tool-pen" title="自由画笔标注">✏️ 画笔</button>
-        <button id="tool-rect" title="矩形框标注">⬜ 矩形框</button>
-        <button id="tool-mosaic" title="涂抹或框选马赛克打码">🏁 马赛克</button>
+        <button id="tool-crop" class="tool-btn active" title="拖拽选择裁切区域">
+            <span class="icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"></path>
+                    <path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"></path>
+                </svg>
+            </span>
+            自由裁切
+        </button>
+        <button id="tool-pen" class="tool-btn" title="自由画笔标注">
+            <span class="icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                    <path d="M2 2l7.586 7.586"></path>
+                </svg>
+            </span>
+            画笔
+        </button>
+        <button id="tool-rect" class="tool-btn" title="矩形框标注">
+            <span class="icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                </svg>
+            </span>
+            矩形框
+        </button>
+        <button id="tool-mosaic" class="tool-btn" title="涂抹或框选马赛克打码">
+            <span class="icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+            </span>
+            马赛克
+        </button>
     </div>
 
-    <div class="group">
-        <label style="font-size:12px;">颜色</label>
+    <div class="group color-group">
+        <label>颜色</label>
         <input type="color" id="color-picker" value="#f38ba8">
         <select id="size-picker" title="粗细/马赛克颗粒度">
             <option value="4">细 (4px)</option>
@@ -150,13 +329,46 @@
     </div>
 
     <div class="group">
-        <button id="btn-undo">↩️ 撤销</button>
+        <button id="btn-undo" class="tool-btn">
+            <span class="icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7v6h6"></path>
+                    <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+                </svg>
+            </span>
+            撤销
+        </button>
     </div>
 
     <div class="group">
-        <button id="btn-copy" class="primary">📋 复制到剪贴板</button>
-        <button id="btn-png">💾 保存 PNG</button>
-        <button id="btn-pdf">📄 导出 PDF</button>
+        <button id="btn-copy" class="tool-btn primary">
+            <span class="icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+            </span>
+            复制到剪贴板
+        </button>
+        <button id="btn-png" class="tool-btn secondary">
+            <span class="icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+            </span>
+            保存 PNG
+        </button>
+        <button id="btn-pdf" class="tool-btn secondary">
+            <span class="icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+            </span>
+            导出 PDF
+        </button>
     </div>
 </div>
 
@@ -168,12 +380,50 @@
 </div>
 
 <div id="crop-actions">
-    <button id="btn-apply-crop" class="primary">✅ 确认裁切</button>
-    <button id="btn-cancel-crop">❌ 取消选区</button>
+    <h4>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"></path>
+            <path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"></path>
+        </svg>
+        裁切区域
+    </h4>
+    <div class="crop-input-row">
+        <label>X</label>
+        <input type="number" id="crop-x" min="0">
+        <label>Y</label>
+        <input type="number" id="crop-y" min="0">
+    </div>
+    <div class="crop-input-row">
+        <label>W</label>
+        <input type="number" id="crop-w" min="1">
+        <label>H</label>
+        <input type="number" id="crop-h" min="1">
+    </div>
+    <div style="margin: 10px 0; padding: 10px; background: #252938; border-radius: 6px; font-size: 11px; color: #9ca3af; line-height: 1.5;">
+        <div style="margin-bottom: 4px; color: #e4e6eb; font-weight: 600;">💡 快速裁切技巧</div>
+        <div>• 拖动手柄到边缘自动滚动</div>
+        <div>• 直接输入数值精确定位</div>
+    </div>
+    <div class="crop-buttons">
+        <button id="btn-apply-crop" class="tool-btn primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            裁切
+        </button>
+        <button id="btn-cancel-crop" class="tool-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            取消
+        </button>
+    </div>
 </div>
 
 <div id="toast">已复制到剪贴板！</div>
 
+<script src="storage-helper.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>

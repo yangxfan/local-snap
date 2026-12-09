@@ -68,11 +68,36 @@ LocalSnap is a Chrome/Edge Manifest V3 browser extension for capturing screensho
 
 ## Development Notes
 
+### Storage Architecture for Large Screenshots
+
+**Problem**: Chrome's `chrome.storage.local` has a quota limit (typically ~10MB). Very long page screenshots can exceed this, causing "Resource::kQuotaBytes quota exceeded" errors.
+
+**Solution**: Message-passing architecture that bypasses storage quotas:
+1. **background.js** captures segments but doesn't store them in chrome.storage.local
+2. Opens editor.html with a URL parameter (`?mode=single` or `?mode=receive`)
+3. Sends screenshot data directly to the editor page via `chrome.tabs.sendMessage()`
+4. **editor.js** receives data through `chrome.runtime.onMessage` listener and renders immediately
+
+This approach:
+- Avoids all storage quota limits (data lives in memory only)
+- Works for screenshots of any size (only limited by canvas 32000px height cap)
+- Maintains backward compatibility with the old chrome.storage.local approach
+
 ### Testing Capture Modes
 
 - **Full-page capture**: Test on pages with fixed headers/navbars to verify they're hidden during scroll segments
-- **Scroll timing**: 320ms delay between segments balances lazy-load rendering vs. Chrome's captureVisibleTab rate limit
+- **Scroll timing**: 600ms delay between segments to respect Chrome's `MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND` quota (2 calls/second max)
 - **Canvas size limits**: Be aware of the 32000px height cap - extremely long pages will be truncated
+
+### Crop Feature - Smart Edge Scrolling
+
+When dragging crop handles near the viewport edge (within 50px), the workspace automatically scrolls:
+- Scroll speed is dynamic based on distance from edge
+- Supports all four directions (top, bottom, left, right)
+- Auto-stops when mouse moves away from edge or mouseup
+- Configurable via `edgeThreshold` and `scrollSpeed` variables in `window.addEventListener('mousemove')`
+
+User can also manually input precise pixel values in the crop panel, which triggers auto-scroll to center that region.
 
 ### Canvas Coordinate Mapping
 
