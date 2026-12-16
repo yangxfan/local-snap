@@ -3,3 +3,8 @@
 .history
 .vscode
 *.log
+
+# Chrome Web Store submission files (local only)
+store-assets/
+CHROME_STORE_GUIDE.md
+GITHUB_GUIDE.md
