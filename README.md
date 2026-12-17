@@ -5,6 +5,8 @@
 ![Version](https://img.shields.io/badge/version-1.0.1-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+中文 | [English](README_EN.md)
+
 ## ✨ 核心特性
 
 - 📸 **整页滚动长截图** - 自动隐藏悬浮元素，完美拼接多屏内容
@@ -190,6 +192,11 @@ MIT License - 自由使用、修改、分发
 
 欢迎提交 Issue 和 Pull Request！
 
+## 🔗 相关链接
+
+- [GitHub 仓库](https://github.com/yangxfan/local-snap)
+- [隐私政策](PRIVACY.md)
+
 ---
 
-**Made with yangxfan for productivity**
+**Made with ❤️ by yangxfan for productivity**
